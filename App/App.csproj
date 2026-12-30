@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>RemoteLauncher</AssemblyName>
+    <RootNamespace>RemoteLauncher.App</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <AssemblyTitle>$(AppDisplayName)</AssemblyTitle>
+    <!-- Only for the tray icon (NotifyIcon); its names are not imported. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- The manifest's DPI setting is the one WPF reads; no WinForms window is made. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+  <!-- Pretendard, SIL Open Font License 1.1: the licence is installed beside the program. -->
+  <ItemGroup>
+    <Resource Include="Fonts\*.ttf" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference Include="..\Adapters\Adapters.csproj" />
+  </ItemGroup>
+</Project>

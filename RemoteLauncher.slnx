@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Adapters/Adapters.csproj" />
+  <Project Path="App/App.csproj" />
+  <Project Path="Core/Core.csproj" />
+  <Project Path="FakeUsb/FakeUsb.csproj" />
+  <Project Path="Tests/Tests.csproj" />
+</Solution>

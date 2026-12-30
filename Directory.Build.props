@@ -1,0 +1,32 @@
+<Project>
+  <PropertyGroup>
+    <!-- Shown as the publisher in the list of installed apps. A label, not a signature. -->
+    <Company>platypus</Company>
+    <!-- The one place the version is set. The exe, the window, the log and the installer all read it. -->
+    <Version>0.15.2</Version>
+    <!-- The one place the name people see is set: the window, tray, Start menu and installer read it. The
+         names inside (folders, AppId, task, firewall rule) stay, so that upgrades keep settings and pairing. -->
+    <AppDisplayName>Ateliport</AppDisplayName>
+    <Product>$(AppDisplayName)</Product>
+    <!-- Set only by installer\build.ps1 -TestEdition, for example "usbip-1". It shows in the version and opens
+         what is still being tried; an ordinary build has neither. -->
+    <TestEdition></TestEdition>
+    <InformationalVersion Condition="'$(TestEdition)' != ''">$(Version)-test-$(TestEdition)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- The folder the program was built in stays out of what is handed to others. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>AppName</_Parameter1>
+      <_Parameter2>$(AppDisplayName)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'$(TestEdition)' != ''">
+      <_Parameter1>TestEdition</_Parameter1>
+      <_Parameter2>$(TestEdition)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+</Project>

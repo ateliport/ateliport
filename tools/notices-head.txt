@@ -1,0 +1,20 @@
+﻿Ateliport 라이선스와 제3자 소프트웨어 고지 (Licence and third-party notices)
+
+Ateliport 자체의 코드는 MIT License입니다. Copyright (c) 2026 platypus
+
+설치 파일에 들어 있는 것
+- .NET Runtime {net}, Microsoft, MIT License
+- .NET Windows Desktop Runtime {desktop} (WPF, Windows Forms), Microsoft, MIT License
+- System.ServiceProcess.ServiceController {service}, Microsoft, MIT License
+- Pretendard 글꼴, Kil Hyung-jin, SIL Open Font License 1.1
+- Inno Setup (설치·제거 프로그램), Jordan Russell / Martijn Laan, Inno Setup License, https://jrsoftware.org/
+
+들어 있지 않은 것
+아래 프로그램은 Ateliport에 포함되어 있지 않습니다. 설치·설정 화면에서 누르면 각 회사나 프로젝트의 배포처에서
+받아 따로 설치하며, 각자의 이용 조건이 적용됩니다. Ateliport는 이 프로그램들을 실행만 하고 코드를 쓰지 않습니다.
+- usbipd-win, Frans van Dorsselaer, GPL-3.0, https://github.com/dorssel/usbipd-win
+- usbip-win2, Vadym Hrynchyshyn, BSD 2-Clause, https://github.com/vadimgrn/usbip-win2
+- Moonlight, Moonlight Game Streaming Project, GPL-3.0, https://github.com/moonlight-stream/moonlight-qt
+- Sunshine, LizardByte, GPL-3.0, https://github.com/LizardByte/Sunshine
+- Tailscale, Tailscale Inc., 공개된 코드는 BSD 3-Clause, https://github.com/tailscale/tailscale
+  Windows용 프로그램과 서비스에는 Tailscale의 이용 약관도 적용됩니다.
