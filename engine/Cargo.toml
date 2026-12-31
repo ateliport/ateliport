@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["ateli-proto", "ateli-testkit"]
+members = ["ateli-display", "ateli-proto", "ateli-testkit"]
 
 [workspace.package]
 version = "0.1.0"

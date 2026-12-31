@@ -38,3 +38,59 @@ jobs:
           dotnet-version: 10.0.x
       - name: Test
         run: dotnet test Tests
+
+  # 5번 확인용: 꺼 둔 가상 모니터를 배치 변경만으로 켤 수 있나.
+  # 드라이버는 버리는 빌드 PC에만 설치한다.
+  vdd-check:
+    name: virtual display check (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Build
+        run: cargo build -p ateli-display --bin ateli-vdd-check --release --locked
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ateli-vdd-check
+          path: engine/target/release/ateli-vdd-check.exe
+      - name: Screens before install
+        run: ./target/release/ateli-vdd-check.exe list
+      - name: Download Virtual Display Driver 25.7.23 and nefcon 1.14.0
+        run: |
+          function Get-Pinned($url, $file, $sha256) {
+            Invoke-WebRequest $url -OutFile $file
+            if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $sha256) { throw "hash mismatch: $file" }
+            Expand-Archive $file -DestinationPath "$env:RUNNER_TEMP\vdd" -Force
+          }
+          Get-Pinned "https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/download/25.7.23/VirtualDisplayDriver-x86.Driver.Only.zip" "$env:RUNNER_TEMP\driver.zip" "e24210692b442b39af763536330ce78b423f19342b7a7792c26de3944e418b3a"
+          Get-Pinned "https://github.com/nefarius/nefcon/releases/download/v1.14.0/nefcon_v1.14.0.zip" "$env:RUNNER_TEMP\nefcon.zip" "a15557da24a9efca203158de3b43b0eaf982db231f0194031f1ed428bc13e669"
+      - name: Install the driver with two monitors
+        run: |
+          $root = "$env:RUNNER_TEMP\vdd"
+          $drv = "$root\VirtualDisplayDriver"
+          New-Item -ItemType Directory C:\VirtualDisplayDriver -Force | Out-Null
+          (Get-Content "$drv\vdd_settings.xml" -Raw) -replace '<count>1</count>', '<count>2</count>' |
+            Set-Content C:\VirtualDisplayDriver\vdd_settings.xml -Encoding utf8NoBOM
+          # 게시자 인증서를 먼저 믿게 해야 확인 창 없이 설치된다.
+          $certs = [System.Security.Cryptography.X509Certificates.X509Certificate2Collection]::new()
+          $certs.Import("$drv\mttvdd.cat")
+          $store = [System.Security.Cryptography.X509Certificates.X509Store]::new("TrustedPublisher", "LocalMachine")
+          $store.Open("ReadWrite")
+          foreach ($c in $certs) { $store.Add($c) }
+          $store.Close()
+          $p = Start-Process "$root\x64\nefconc.exe" -ArgumentList 'install', 'MttVDD.inf', 'Root\MttVDD' -WorkingDirectory $drv -Wait -PassThru -NoNewWindow
+          "nefcon exit code $($p.ExitCode)"
+          if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) { throw "install failed" }
+          Start-Sleep -Seconds 15
+          Get-PnpDevice -Class Display, Monitor | Format-Table Status, Class, FriendlyName, InstanceId -AutoSize | Out-String -Width 200
+      - name: Screens after install
+        run: ./target/release/ateli-vdd-check.exe list
+      - name: Turn the virtual monitors off, as the installer would
+        run: ./target/release/ateli-vdd-check.exe park
+      - name: Turn them on by changing the layout only
+        run: ./target/release/ateli-vdd-check.exe probe 3
