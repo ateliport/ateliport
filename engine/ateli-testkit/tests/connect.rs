@@ -59,9 +59,14 @@ fn another_major_version_and_an_unknown_device_are_refused() {
     }
 }
 
+/// Windows의 clippy에서는 `env!("CARGO_BIN_EXE_…")`가 컴파일되지 않아 실행할 때 읽는다.
+fn program(name: &str) -> String {
+    std::env::var(format!("CARGO_BIN_EXE_{name}")).unwrap()
+}
+
 #[test]
 fn two_separate_programs_connect() {
-    let mut host = Command::new(env!("CARGO_BIN_EXE_fake-host"))
+    let mut host = Command::new(program("fake-host"))
         .stdout(Stdio::piped())
         .spawn()
         .unwrap();
@@ -70,7 +75,7 @@ fn two_separate_programs_connect() {
     lines.read_line(&mut first).unwrap();
     let address = first.trim().strip_prefix("listening ").unwrap();
 
-    let laptop = Command::new(env!("CARGO_BIN_EXE_fake-laptop"))
+    let laptop = Command::new(program("fake-laptop"))
         .arg(address)
         .output()
         .unwrap();
