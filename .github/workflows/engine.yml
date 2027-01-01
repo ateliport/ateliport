@@ -39,7 +39,7 @@ jobs:
       - name: Test
         run: dotnet test Tests
 
-  # 5번 확인용: 꺼 둔 가상 모니터를 배치 변경만으로 켤 수 있나.
+  # 2번·5번 확인용. 5번: 꺼 둔 가상 모니터를 배치 변경만으로 켤 수 있나.
   # 드라이버는 버리는 빌드 PC에만 설치한다.
   vdd-check:
     name: virtual display check (Windows)
@@ -53,11 +53,15 @@ jobs:
       - name: Toolchain from rust-toolchain.toml
         run: rustup toolchain install
       - name: Build
-        run: cargo build -p ateli-display --bin ateli-vdd-check --release --locked
+        run: cargo build -p ateli-display --bin ateli-vdd-check -p ateli-encode --bin ateli-nvenc-check --release --locked
       - uses: actions/upload-artifact@v7
         with:
           name: ateli-vdd-check
           path: engine/target/release/ateli-vdd-check.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ateli-nvenc-check
+          path: engine/target/release/ateli-nvenc-check.exe
       - name: Screens before install
         run: ./target/release/ateli-vdd-check.exe list
       - name: Download Virtual Display Driver 25.7.23 and nefcon 1.14.0
@@ -90,6 +94,11 @@ jobs:
           Get-PnpDevice -Class Display, Monitor | Format-Table Status, Class, FriendlyName, InstanceId -AutoSize | Out-String -Width 200
       - name: Screens after install
         run: ./target/release/ateli-vdd-check.exe list
+      # 2번 확인용: 빌드 PC에는 NVIDIA가 없어 시험 화면 생성과 캡처까지만 확인한다.
+      - name: Test screens (no GPU needed)
+        run: ./target/release/ateli-nvenc-check.exe selftest
+      - name: Capture the virtual monitors
+        run: ./target/release/ateli-nvenc-check.exe capture
       - name: Turn the virtual monitors off, as the installer would
         run: ./target/release/ateli-vdd-check.exe park
       - name: Turn them on by changing the layout only
